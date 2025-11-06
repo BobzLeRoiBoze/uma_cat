@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Uma — Chat sécurisé</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif; background:#fafafa; color:#222; max-width:800px; margin:24px auto; padding:12px;}
+  .chat{border:1px solid #ddd; padding:16px; border-radius:10px; background:#fff;}
+  .msg{margin:10px 0; padding:8px 12px; border-radius:8px; max-width:80%;}
+  .uma{background:#f0f9ff; align-self:flex-start;}
+  .user{background:#eef7e6; align-self:flex-end; margin-left:auto;}
+  #chatLog{display:flex; flex-direction:column;}
+  .controls{margin-top:12px;}
+  button{padding:8px 12px; margin:6px 4px; cursor:pointer;}
+  #codes{background:#111; color:#0f0; padding:8px; border-radius:6px; display:inline-block;}
+  .hidden{display:none;}
+  label{display:block; margin-top:8px;}
+</style>
+</head>
+<body>
+  <h1>Uma — Conversation sécurisée</h1>
+  <div class="chat">
+    <div id="chatLog">
+      <div class="msg uma">Uma : Salut. J’ai entendu dire que Gaga est parti en mission. Si tu veux continuer, écoute bien — la <strong>poste de recherche féline</strong> a peut-être caché un indice DANS le mail (regarde les métadonnées de l’image jointe).</div>
+      <div class="msg uma">Uma : Pour continuer la discussion, j’ai besoin du <em>numéro d’identification du centre de sécurité</em>. Il se trouve dans un simple fichier texte nommé <strong>security_id.txt</strong> à la racine de la clé USB que tu vas trouver.</div>
+      <div class="msg uma">Uma : Téléverse ce fichier, ou colle le contenu ci-dessous, et je te donnerai le quiz pour obtenir le code d’accès au jeu.</div>
+    </div>
+
+    <div class="controls">
+      <label>1) Téléverse le fichier <code>security_id.txt</code> (ou colle l'ID) :</label>
+      <input type="file" id="fileInput" accept=".txt">
+      <div style="margin-top:8px;">
+        <input type="text" id="manualId" placeholder="ou colle ici l'identifiant (ex: SEC-007)" style="width:70%; padding:6px;">
+        <button onclick="submitId()">Valider l'ID</button>
+      </div>
+      <div id="fileMsg" style="margin-top:8px;color:#a00;"></div>
+    </div>
+
+    <div id="quizArea" class="hidden">
+      <hr>
+      <div class="msg uma">Uma : Très bien. Pour obtenir le code, réponds correctement au petit quiz : </div>
+
+      <div id="quiz">
+        <p><strong>1)</strong> Quelle est la friandise préférée de Gaga ?</p>
+        <button onclick="answer(1,'croquette')">Croquette</button>
+        <button onclick="answer(1,'sardine')">Sardine</button>
+        <button onclick="answer(1,'pate')">Pâté</button>
+      </div>
+
+      <div id="result" class="hidden">
+        <p>Quiz réussi ! Voici le code d'accès au centre de sécurité :</p>
+        <pre id="codes">gaga7</pre>
+        <p>Utilise ce code dans le programme d’accès (le terminal) pour ouvrir les caméras.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // CONFIG : change l'ID attendu si nécessaire
+  const EXPECTED_ID = "SEC-007"; // Mets ici le contenu de security_id.txt attendu (sans saut de ligne)
+  const correctAnswers = {1:'sardine'};
+
+  document.getElementById('fileInput').addEventListener('change', function(e){
+    const f = e.target.files[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const text = ev.target.result.trim();
+      validateId(text);
+    };
+    reader.readAsText(f);
+  });
+
+  function submitId(){
+    const manual = document.getElementById('manualId').value.trim();
+    if(!manual){
+      document.getElementById('fileMsg').textContent = "Aucun ID fourni.";
+      return;
+    }
+    validateId(manual);
+  }
+
+  function validateId(text){
+    if(text === EXPECTED_ID){
+      document.getElementById('fileMsg').style.color = 'green';
+      document.getElementById('fileMsg').textContent = "ID valide — préparation du quiz...";
+      setTimeout(()=> {
+        document.getElementById('quizArea').classList.remove('hidden');
+        document.getElementById('fileMsg').textContent = "";
+      },700);
+    } else {
+      document.getElementById('fileMsg').style.color = '#a00';
+      document.getElementById('fileMsg').textContent = "ID invalide. Vérifie le fichier security_id.txt ou colle le bon contenu.";
+    }
+  }
+
+  function answer(q,choice){
+    // afficher la réponse dans la conversation
+    const chat = document.getElementById('chatLog');
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg user';
+    userMsg.textContent = 'Toi : ' + choice;
+    chat.appendChild(userMsg);
+
+    setTimeout(()=> {
+      const umaReply = document.createElement('div');
+      umaReply.className = 'msg uma';
+      if(choice === correctAnswers[q]){
+        umaReply.textContent = "Uma : Bien joué — c'est la bonne réponse.";
+        chat.appendChild(umaReply);
+        document.getElementById('quiz').classList.add('hidden');
+        document.getElementById('result').classList.remove('hidden');
+      } else {
+        umaReply.textContent = "Uma : Non, réessaie.";
+        chat.appendChild(umaReply);
+      }
+      chat.scrollTop = chat.scrollHeight;
+    },500);
+  }
+</script>
+</body>
+</html>
